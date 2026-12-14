@@ -1,0 +1,28 @@
+// The profile of {{ name }} (utils ADR 0003): written once by the day-0 template, then owned by this
+// repository. actionshelf reads it with the utils norms to write the workflows and configurations.
+{
+	"repository": {
+		"schemaVersion": 1,
+		"name": {{ name | tojson }},
+		"description": {{ description | tojson }},
+		"topics": {{ topics | tojson }},
+{%- if homepage %}
+		"homepage": {{ homepage | tojson }},
+{%- endif %}
+		"visibility": {{ visibility | tojson }},
+		"lifecycle": "active",
+		"stack": {{ stack | tojson }},
+		"kind": {{ kind | tojson }},
+		"distribution": {{ distribution | tojson }},
+		"license": {{ license | tojson }},
+		"features": {
+			"pages": {{ pages | tojson }},
+			"devcontainer": {{ devcontainer | tojson }},
+			"discussions": false,
+			"wiki": false,
+			"codeScanning": {{ (visibility == 'public') | tojson }},
+			"scorecardPublish": {{ (visibility == 'public') | tojson }}
+		},
+		"areas": {{ areas | tojson }}
+	}
+}

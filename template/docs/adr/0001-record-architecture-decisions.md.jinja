@@ -1,0 +1,19 @@
+# 0001. Record architecture decisions
+
+- Status: accepted
+- Date: {{ '%Y-%m-%d' | strftime }}
+
+## Context
+
+A decision that is not written down gets made again, or reversed by someone who never knew its reason.
+
+## Decision
+
+{{ name }} records each decision that constrains later work as an architecture decision record (ADR) in
+`docs/adr/`, numbered in order, in the format of this file: context, decision, consequences. An ADR is
+never rewritten once accepted; a later one supersedes it and says so.
+
+## Consequences
+
+- A reviewer finds the reason of a design choice next to the code.
+- A pull request that changes a decision adds or supersedes an ADR.

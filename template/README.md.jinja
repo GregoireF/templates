@@ -1,0 +1,140 @@
+{%- set repo = owner ~ '/' ~ name -%}
+{%- set releases = (distribution | length > 0) or kind in ['cli', 'library', 'application', 'action', 'workflow', 'mcp-server', 'vscode-extension'] -%}
+{%- set license_badge = license | replace('-', '--') | replace(' ', '%20') -%}
+# {{ name }}
+
+[![CI](https://github.com/{{ repo }}/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/{{ repo }}/actions/workflows/ci.yml)
+{%- if releases %}
+[![Release](https://img.shields.io/github/v/release/{{ repo }}?sort=semver)](https://github.com/{{ repo }}/releases/latest)
+{%- endif %}
+[![License](https://img.shields.io/badge/license-{{ license_badge }}-blue)](#license)
+{%- if releases %}
+[![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](https://slsa.dev/spec/v1.0/levels#build-l2)
+{%- endif %}
+
+{{ description }}
+
+<!-- A short demo (GIF, screenshot or terminal recording) goes here once there is something to show. -->
+
+## Why
+
+<!-- 3 to 5 points: the problem, and what this project does that the alternatives do not. -->
+
+## Install
+{% if distribution %}{% for c in distribution %}
+{%- if c == 'homebrew' %}
+
+Homebrew (macOS, Linux). Homebrew 6 and later install from a tap once it is trusted:
+
+```sh
+brew tap {{ owner | lower }}/tap
+brew trust --formula {{ owner | lower }}/tap/{{ name }}
+brew install {{ owner | lower }}/tap/{{ name }}
+```
+{%- elif c == 'scoop' %}
+
+Scoop (Windows):
+
+```powershell
+scoop bucket add {{ owner | lower }} https://github.com/{{ owner }}/homebrew-tap
+scoop install {{ owner | lower }}/{{ name }}
+```
+{%- elif c == 'winget' %}
+
+WinGet (Windows):
+
+```powershell
+winget install --id {{ owner }}.{{ name }} --exact
+```
+{%- elif c == 'nix' %}
+
+Nix:
+
+```sh
+nix run github:{{ owner }}/homebrew-tap#{{ name }}
+```
+{%- elif c == 'aqua' %}
+
+aqua: through the registry of {{ owner }}/homebrew-tap, as its
+[package managers page](https://github.com/{{ owner }}/homebrew-tap/blob/main/docs/explanation/package-managers.md#aqua)
+explains.
+{%- elif c == 'npm' %}
+
+npm:
+
+```sh
+npm install {{ name }}
+```
+{%- elif c == 'crates-io' %}
+
+crates.io:
+
+```sh
+cargo install --locked {{ name }}
+```
+{%- elif c == 'pypi' %}
+
+PyPI:
+
+```sh
+pipx install {{ name }}
+```
+{%- elif c == 'nuget' %}
+
+NuGet:
+
+```sh
+dotnet add package {{ name }}
+```
+{%- elif c == 'ghcr' %}
+
+Container image:
+
+```sh
+docker pull ghcr.io/{{ repo | lower }}:latest
+```
+{%- elif c == 'github-release' %}
+
+Archives for each platform are attached to every [release](https://github.com/{{ repo }}/releases).
+{%- endif %}
+{%- endfor %}
+{% else %}
+<!-- How to get it: a package manager, a release archive, or a `uses:` line. -->
+{% endif %}
+{%- if releases %}
+Every release carries its checksums and a [SLSA build provenance](https://slsa.dev) signed by GitHub.
+Check an archive before you run it:
+
+```sh
+gh attestation verify <archive> --repo {{ repo }}
+```
+{% endif %}
+## Quick start
+
+<!-- Three commands at most, with their real output. -->
+
+## Documentation
+
+The [documentation](docs/README.md) follows [Diátaxis](https://diataxis.fr):
+
+- [Tutorials](docs/tutorials/README.md): learn by doing, from zero.
+- [How-to guides](docs/how-to/README.md): solve one task.
+- [Reference](docs/reference/README.md): every command, option and file.
+- [Explanation](docs/explanation/README.md): why it works this way, and the [decisions](docs/adr/README.md).
+
+## Security
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) explains.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to propose a change. The [roadmap](ROADMAP.md) says what comes next.
+
+## License
+
+{% if license == 'MIT OR Apache-2.0' -%}
+Licensed under either of [Apache-2.0](LICENSES/Apache-2.0.txt) or [MIT](LICENSES/MIT.txt), at your option.
+{%- else -%}
+Licensed under [{{ license }}](LICENSES/{{ license }}.txt).
+{%- endif %}
+Every file carries its license in an SPDX header or in [REUSE.toml](REUSE.toml).

@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The day-0 template of the GregoireF repositories (iac ADR 0009, utils ADR 0019).
+# The questions follow utils' #Repository (norms/repository.cue); tests/test_render.py
+# checks that the choices below match utils, and vets every rendered overlay
+# against #Overlay with `cue vet`.
+
+_min_copier_version: "9.4.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_templates_suffix: .jinja
+# The overlay belongs to the repository after day 0 (utils ADR 0003).
+_skip_if_exists:
+  - .github/utils.cue
+_message_after_copy: |
+  {{ name }} is rendered. Next: `actionshelf sync` writes the workflows and the
+  files of the norms, `ship sync` the labels, `ship roadmap sync` the issues.
+
+# The stacks each kind takes (utils norms/kinds.cue): a computed value, never asked
+# nor recorded. tests/test_render.py compares it with utils.
+kind_stacks:
+  type: yaml
+  when: false
+  default:
+    cli: [go, rust, python, typescript, dotnet]
+    library: [go, rust, typescript, python, dotnet, cue]
+    application: [dotnet, rust, typescript]
+    site: [typescript, docs]
+    web-app: [typescript, go, rust]
+    api: [go, rust, typescript, python]
+    action: [typescript, go, python, docs]
+    workflow: [github-actions]
+    mcp-server: [typescript, python, go, rust]
+    agent-skill: [docs, python, typescript]
+    vscode-extension: [typescript]
+    script: [powershell, python]
+    opentofu-module: [hcl]
+    k8s-app: [kubernetes]
+    infra: [hcl, kubernetes]
+
+name:
+  type: str
+  help: Repository name (letters, digits, dots, underscores and hyphens)
+  validator: >-
+    {% if not (name | regex_search('^[A-Za-z0-9._-]{1,100}$')) %}
+    Use 1 to 100 letters, digits, dots, underscores or hyphens.
+    {% endif %}
+
+owner:
+  type: str
+  help: GitHub owner of the repository
+  default: GregoireF
+
+description:
+  type: str
+  help: One sentence that says what it is and for whom (it becomes the GitHub "About")
+  validator: >-
+    {% if not description or (description | length) > 350 %}
+    Write one sentence of at most 350 characters.
+    {% elif description.endswith('.') == false %}
+    End the sentence with a period.
+    {% endif %}
+
+visibility:
+  type: str
+  help: Visibility
+  choices: [public, private]
+  default: public
+
+stack:
+  type: str
+  help: Main stack
+  choices: [go, rust, typescript, dotnet, python, cue, docs, powershell, hcl, github-actions, kubernetes]
+
+kind:
+  type: str
+  help: Kind of project (utils norms/kinds.cue)
+  choices: [cli, library, application, site, web-app, api, action, workflow, mcp-server, agent-skill, vscode-extension, script, opentofu-module, k8s-app, infra]
+  validator: >-
+    {% if stack not in kind_stacks[kind] %}
+    A {{ kind }} takes one of these stacks: {{ kind_stacks[kind] | join(', ') }}.
+    {% endif %}
+
+distribution:
+  type: str
+  help: Distribution channels (none, one or several)
+  multiselect: true
+  choices: [homebrew, scoop, winget, nix, aqua, npm, crates-io, pypi, nuget, github-packages, ghcr, github-release, velopack, vscode-marketplace]
+  default: []
+  # The same rules as utils' _channelRequires: a registry takes its stack, the
+  # tap's channels install programs.
+  validator: >-
+    {% set needs_stack = {'npm': 'typescript', 'github-packages': 'typescript', 'vscode-marketplace': 'typescript',
+       'crates-io': 'rust', 'pypi': 'python', 'nuget': 'dotnet', 'velopack': 'dotnet'} %}
+    {% for c in distribution %}
+    {% if c in needs_stack and needs_stack[c] != stack %}{{ c }} needs the {{ needs_stack[c] }} stack. {% endif %}
+    {% if c == 'velopack' and kind != 'application' %}velopack needs an application. {% endif %}
+    {% if c in ['homebrew', 'scoop', 'winget', 'nix', 'aqua'] and kind not in ['cli', 'application', 'mcp-server'] %}{{ c }} installs a cli, an application or an mcp-server. {% endif %}
+    {% endfor %}
+
+license:
+  type: str
+  help: License of the code (Rust takes both, MIT OR Apache-2.0)
+  choices: [Apache-2.0, MIT OR Apache-2.0, MIT]
+  default: "{{ 'MIT OR Apache-2.0' if stack == 'rust' else 'Apache-2.0' }}"
+
+copyright_holder:
+  type: str
+  help: Copyright holder, for the SPDX annotations (REUSE)
+  default: Grégoire Favreau
+
+copyright_year:
+  type: int
+  help: Year of the first copyright
+  default: "{{ '%Y' | strftime }}"
+
+topics:
+  type: yaml
+  help: GitHub topics, as a YAML list (lowercase, hyphens; at most 12)
+  default: "[{{ kind }}, {{ stack }}]"
+  validator: >-
+    {% if topics is not sequence or topics is string %}
+    Give a YAML list, for example [cli, go].
+    {% elif topics | length > 12 %}
+    Keep at most 12 topics.
+    {% else %}{% for t in topics %}{% if not (t | string | regex_search('^[a-z0-9][a-z0-9-]{0,49}$')) %}
+    "{{ t }}" is not a valid topic: lowercase letters, digits and hyphens.
+    {% endif %}{% endfor %}{% endif %}
+
+areas:
+  type: yaml
+  help: The area/* labels of the repository, as a YAML list
+  default: "[docs]"
+  validator: >-
+    {% if areas is not sequence or areas is string %}
+    Give a YAML list, for example [cli, docs].
+    {% else %}{% for a in areas %}{% if not (a | string | regex_search('^[a-z0-9-]+$')) %}
+    "{{ a }}" is not a valid area: lowercase letters, digits and hyphens.
+    {% endif %}{% endfor %}{% endif %}
+
+pages:
+  type: bool
+  help: Publish the docs with GitHub Pages
+  default: false
+
+homepage:
+  type: str
+  help: Homepage (empty for none)
+  default: "{{ 'https://' ~ (owner | lower) ~ '.github.io/' ~ name ~ '/' if pages else '' }}"
+  validator: >-
+    {% if homepage and not homepage.startswith('https://') %}
+    Use an https:// address, or leave it empty.
+    {% endif %}
+
+devcontainer:
+  type: bool
+  help: Develop in a dev container
+  default: false

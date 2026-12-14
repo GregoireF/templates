@@ -1,0 +1,27 @@
+# AGENTS.md
+
+Guidance for coding agents working on **{{ name }}** (format: [agents.md](https://agents.md/)). The closest
+`AGENTS.md` to the file you edit wins.
+
+## Project
+
+{{ description }}
+
+Read first: [README.md](README.md), then the decisions in [docs/adr/](docs/adr/README.md).
+
+## Commands
+
+```sh
+mise run check   # every gate CI runs
+mise run test    # the tests
+```
+
+## Rules
+
+- Deliver through [ship-it](https://github.com/GregoireF/ship-it): one topic per pull request, a
+  conventional title, every commit signed off (`git commit -s`).
+- The workflows, lint and format configurations, `mise.toml` and the community files come from utils
+  through `actionshelf sync`: change the norm or `.github/utils.cue`, never the generated file.
+- A change users see adds a fragment to [changelog.d/](changelog.d/README.md).
+- A decision that constrains later work gets an ADR in [docs/adr/](docs/adr/README.md).
+- Never add an AI co-author trailer to a commit; the pull request template asks how AI was used.

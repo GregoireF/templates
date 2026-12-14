@@ -1,0 +1,25 @@
+# Until actionshelf writes this file from the utils norms, it follows their settings by hand.
+[settings]
+minimum_release_age = '7d'
+
+[tools]
+'aqua:astral-sh/uv' = '0.13.12'
+'aqua:cue-lang/cue' = '0.18.0'
+'core:python' = '3.13.14'
+
+[tools.'pipx:reuse']
+extras = 'charset-normalizer'
+version = '6.3.0'
+
+[env]
+# A checkout of GregoireF/utils, whose schemas and CUE norms the tests read.
+UTILS_DIR = "{{ get_env(name='UTILS_DIR', default=config_root ~ '/../utils') }}"
+
+[tasks.test]
+description = "Render the template for every kind and stack, and vet each result against utils"
+run = "uv run --no-project --with copier==9.19.1 --with pytest==9.2.0 --with jsonschema==4.26.0 --with pyyaml==6.0.4 python -I -m pytest -q -p no:cacheprovider tests"
+
+[tasks.check]
+description = "The tests, then every file's license (REUSE)"
+depends = ["test"]
+run = "reuse lint"
