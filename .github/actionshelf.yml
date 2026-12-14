@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/GregoireF/actionshelf/main/schema/actionshelf.schema.json
+# actionshelf manifest: the only CI file you edit by hand.
+# `actionshelf sync` generates .github/workflows/* and .github/dependabot.yml from it.
+version: 1
+catalog: GregoireF/actionshelf-catalog@v0.1.0
+workflows:
+  - zizmor
+  - actions-lock
+  - secrets
+  - dependency-review
+  - pr-title
+  - branch-name
+  - dco
+  - changelog
+  - reuse
+  - pr-labels
+  - labels
+  - scorecard
+  - stale
+  - keepalive
+  - heal
+dependabot:
+  profile: solo-safe  # cooldown 7 days, grouped updates, majors apart
+  ecosystems: auto   # detected: none
+  automerge: [patch, minor]

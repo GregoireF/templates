@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Renders the template for every kind and stack, compares its choices with utils, vets
+# each overlay with cue and runs reuse lint (`mise run check`). The other checks come
+# from .github/actionshelf.yml.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+cache-mode: none
+
+env:
+  MISE_VERSION: "2026.12.6"
+
+jobs:
+  check:
+    name: render and check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # The tests read utils' norms (kinds, schema, licenses) from a checkout of its main.
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: GregoireF/utils
+          path: .utils
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.6.0
+        with:
+          version: ${{ env.MISE_VERSION }}
+          cache: false
+      - run: mise run check
+        env:
+          UTILS_DIR: ${{ github.workspace }}/.utils
