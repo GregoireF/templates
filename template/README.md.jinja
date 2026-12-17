@@ -8,8 +8,8 @@
 [![Release](https://img.shields.io/github/v/release/{{ repo }}?sort=semver)](https://github.com/{{ repo }}/releases/latest)
 {%- endif %}
 [![License](https://img.shields.io/badge/license-{{ license_badge }}-blue)](#license)
-{%- if releases %}
-[![SLSA 2](https://slsa.dev/images/gh-badge-level2.svg)](https://slsa.dev/spec/v1.0/levels#build-l2)
+{%- if releases and provenance %}
+[![SLSA Build Level 2](https://slsa.dev/images/gh-badge-level2.svg)](#install)
 {%- endif %}
 
 {{ description }}
