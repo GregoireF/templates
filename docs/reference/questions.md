@@ -20,5 +20,6 @@ below and utils disagree.
 | `pages` | yes or no | no | Publish `docs/` with GitHub Pages |
 | `homepage` | text | the Pages address when `pages` is on | An `https://` address, or empty |
 | `devcontainer` | yes or no | no | |
+| `provenance` | yes or no | no | Yes once a release carries build provenance: the README then shows the SLSA Build Level 2 badge |
 
 Code scanning and the published Scorecard follow the visibility: on for a public repository.

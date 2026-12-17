@@ -123,6 +123,7 @@ def test_full_cli(tmp_path: Path, source: Path) -> None:
         distribution=["homebrew", "scoop", "winget", "nix", "github-release"],
         pages=True,
         visibility="public",
+        provenance=True,
     )
     assert result.returncode == 0, result.stderr
     out = tmp_path / "out"
@@ -133,6 +134,12 @@ def test_full_cli(tmp_path: Path, source: Path) -> None:
     overlay = overlay_json(out)["repository"]
     assert overlay["homepage"] == "https://gregoiref.github.io/demo/"
     assert overlay["features"]["pages"] is True
+
+
+def test_slsa_badge_waits_for_provenance(tmp_path: Path, source: Path) -> None:
+    result = render(tmp_path, source, distribution=["github-release"])
+    assert result.returncode == 0, result.stderr
+    assert "gh-badge-level2.svg" not in (tmp_path / "out" / "README.md").read_text(encoding="utf-8")
 
 
 def test_private_repository_has_no_public_scanning(tmp_path: Path, source: Path) -> None:

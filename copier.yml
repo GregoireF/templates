@@ -156,3 +156,10 @@ devcontainer:
   type: bool
   help: Develop in a dev container
   default: false
+
+# The SLSA badge claims what `gh attestation verify` proves: answer yes once a release
+# carries build provenance, never before.
+provenance:
+  type: bool
+  help: Releases carry build provenance that gh attestation verify checks (adds the SLSA badge)
+  default: false
