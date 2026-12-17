@@ -1,0 +1,16 @@
+version = 1
+
+# The tests, the tools and the documentation of this repository.
+[[annotations]]
+SPDX-FileCopyrightText = '2026 Grégoire Favreau'
+SPDX-License-Identifier = 'Apache-2.0'
+path = ['**']
+precedence = 'closest'
+
+# The template itself: what Copier copies into a new project, which then owes no notice.
+[[annotations]]
+SPDX-FileCopyrightText = '2026 Grégoire Favreau'
+SPDX-License-Identifier = 'MIT-0'
+path = ['copier.yml', 'template/**']
+precedence = 'override'
+
