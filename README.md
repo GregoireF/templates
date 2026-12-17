@@ -25,7 +25,7 @@ questionnaire that follows the fleet's norms, and the files a new project owns f
 | `docs/` | The four Diátaxis sections and ADR 0001 |
 | `AGENTS.md` | The commands and the rules for coding agents |
 | `LICENSES/`, `REUSE.toml` | The license texts and the REUSE annotations |
-| `.github/utils.cue` | The repository's profile, read by actionshelf; it belongs to the project after day 0 |
+| `.github/utils.cue` | The repository's profile, checked against utils' `#Overlay`; actionshelf is to read it ([utils ADR 0003](https://github.com/GregoireF/utils/blob/main/docs/adr/0003-repository-overlay.md)), and it belongs to the project after day 0 |
 
 ## Quick start
 
@@ -35,6 +35,8 @@ copier copy --trust gh:GregoireF/templates my-project
 cd my-project
 actionshelf sync && ship sync && ship roadmap sync
 ```
+
+Install actionshelf as its [README](https://github.com/GregoireF/actionshelf#install) describes, and ship-it as [its own](https://github.com/GregoireF/ship-it#install) does.
 
 The questions are listed in [docs/reference/questions.md](docs/reference/questions.md).
 
